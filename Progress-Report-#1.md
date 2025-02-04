@@ -112,3 +112,54 @@ Then we generate a .txt file with the extracted email of the user that clicked t
 ![image](https://github.com/user-attachments/assets/2f7084b8-25b1-483c-8ab2-9929f16dbd25)
 
 So now we have obtained the email address of the user who has clicked on this email. 
+
+## Combining this into our phishing email
+
+Now we want to include this custome made link in our phishing email script and make our email looks legitimate. Below is the script we used to send out this phishing emails: 
+
+```
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+
+# Gmail account credentials
+sender_email = "guard.phish@gmail.com"
+receiver_email = "adie.snevets@gmail.com"
+password = "uxbt bcrn mnlj kubf" 
+
+# Web server tracking link
+tracking_link = "http://127.0.0.1:5000/track?email=adie.stevens%40mymail.champlain.edu"  # Replace with the actual link to your server, e.g., public ngrok URL
+
+# Create the email content
+subject = "Urgent Message from LinkedIn"
+disguised_link = f"https://www.linkedin.com/in/ricky-bobby"  # This is what the recipient sees
+
+# Use HTML to format the message with line breaks and a clickable disguised link
+body = f"""  
+Good Afternoon,<br><br>
+This is Adie from the IT Security Team. Ricky Bobby sent you an urgent message via LinkedIn. Click the link below to reply:<br><br>
+<a href="{tracking_link}">{disguised_link}</a><br><br>
+Thanks,<br>
+Adie
+"""
+
+# Set up the MIME
+message = MIMEMultipart("alternative")
+message["From"] = sender_email
+message["To"] = receiver_email
+message["Subject"] = subject
+
+# Attach the HTML version of the email
+html_part = MIMEText(body, "html")
+message.attach(html_part)
+
+# Connect to Gmail’s SMTP server and send the email
+try:
+    with smtplib.SMTP("smtp.gmail.com", 587) as server:
+        server.starttls()  # Secure the connection
+        server.login(sender_email, password)
+        server.sendmail(sender_email, receiver_email, message.as_string())
+    print("Email sent successfully!")
+except Exception as e:
+    print(f"Error: {e}")
+```
