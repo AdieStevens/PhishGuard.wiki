@@ -42,3 +42,73 @@ http://127.0.0.1:5000/track?email=user1%40example.com
 http://127.0.0.1:5000/track?email=user2%40example.com
 http://127.0.0.1:5000/track?email=user3%40example.com
 ```
+
+## Set up the Flask Tracking Server
+
+Going off of our old flask server this was pretty easy to create all we did was just change what we are extracting from the when a user clicks the link: 
+
+```
+from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route('/track')
+def track_email():
+    email = request.args.get('email')  # Get email from URL
+    if email:
+        # Log the tracked email
+        with open("tracked_emails.txt", "a") as file:
+            file.write(f"{email}\n")
+
+        # Display a phishing warning message
+        return """
+        <html>
+            <head>
+                <title>Phishing Awareness</title>
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        text-align: center;
+                        margin: 50px;
+                        background-color: #f8d7da;
+                        color: #721c24;
+                    }
+                    .container {
+                        padding: 20px;
+                        border: 1px solid #f5c6cb;
+                        background-color: #f8d7da;
+                        display: inline-block;
+                        border-radius: 5px;
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <h2>You Have Been Phished!</h2>
+                    <p>An email will be sent to you shortly with phishing training to help prevent this in the future.</p>
+                </div>
+            </body>
+        </html>
+        """, 200
+
+    return "No email found.", 400
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)  # Run on port 5000
+```
+
+To run the server:
+
+```
+python3 server.py
+```
+
+Then to test we just navigating to one of the links I generated earlier but with my mymail.champlain.edu email and it looks like this when you click the link: 
+
+![image](https://github.com/user-attachments/assets/1c08509a-eadb-43c4-84e2-223a5efa565b)
+
+Then we generate a .txt file with the extracted email of the user that clicked that link: 
+
+![image](https://github.com/user-attachments/assets/2f7084b8-25b1-483c-8ab2-9929f16dbd25)
+
+So now we have obtained the email address of the user who has clicked on this email. 
