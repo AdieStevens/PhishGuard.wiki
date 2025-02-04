@@ -123,12 +123,12 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
 # Gmail account credentials
-sender_email = "guard.phish@gmail.com"
-receiver_email = "adie.snevets@gmail.com"
-password = "uxbt bcrn mnlj kubf" 
+sender_email = "test@gmail.com"
+receiver_email = "test@gmail.com"
+password = "password here" 
 
 # Web server tracking link
-tracking_link = "http://127.0.0.1:5000/track?email=adie.stevens%40mymail.champlain.edu"  # Replace with the actual link to your server, e.g., public ngrok URL
+tracking_link = "http://127.0.0.1:5000/track?email=user1%40example.com"  # Put in our new tracking link here that we created with our script
 
 # Create the email content
 subject = "Urgent Message from LinkedIn"
