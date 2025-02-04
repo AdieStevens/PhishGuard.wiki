@@ -163,3 +163,7 @@ try:
 except Exception as e:
     print(f"Error: {e}")
 ```
+
+Now this will show up in the users inbox and look like this: 
+
+![image](https://github.com/user-attachments/assets/0c6e7ad1-bff4-4f98-98b9-f21276bb939b)
