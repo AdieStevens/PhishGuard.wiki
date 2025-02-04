@@ -167,3 +167,5 @@ except Exception as e:
 Now this will show up in the users inbox and look like this: 
 
 ![image](https://github.com/user-attachments/assets/0c6e7ad1-bff4-4f98-98b9-f21276bb939b)
+
+Once a user clicks this link then they are redirected to our web server that tells them they have been phished and now we have extracted their emails. 
