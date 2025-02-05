@@ -4,7 +4,7 @@ In this progress report we have done the following:
 
 1. Generated tracking links
 2. Set up a new flask tracking server
-3. Extracted the emails of those who have clicked the link
+3. Extracted the emails and timestamps of those who have clicked the link
 4. Update our automating phishing email script to include these links
 
 ## Generate Tracking Links
@@ -49,6 +49,7 @@ Going off of our old flask server this was pretty easy to create all we did was 
 
 ```
 from flask import Flask, request
+import datetime
 
 app = Flask(__name__)
 
@@ -56,11 +57,14 @@ app = Flask(__name__)
 def track_email():
     email = request.args.get('email')  # Get email from URL
     if email:
-        # Log the tracked email
-        with open("tracked_emails.txt", "a") as file:
-            file.write(f"{email}\n")
+        # Get the current timestamp
+        timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-        # Display a phishing warning message
+        # Log email and timestamp
+        with open("tracked_emails.txt", "a") as file:
+            file.write(f"{email} - {timestamp}\n")
+
+        # Display phishing warning message
         return """
         <html>
             <head>
@@ -94,7 +98,8 @@ def track_email():
     return "No email found.", 400
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000)  # Run on port 5000
+    app.run(host='0.0.0.0', port=5000)
+
 ```
 
 To run the server:
@@ -109,7 +114,7 @@ Then to test we just navigating to one of the links I generated earlier but with
 
 Then we generate a .txt file with the extracted email of the user that clicked that link: 
 
-![image](https://github.com/user-attachments/assets/2f7084b8-25b1-483c-8ab2-9929f16dbd25)
+<img width="455" alt="image" src="https://github.com/user-attachments/assets/84c1062a-db39-4eef-b927-739136e8e029" />
 
 So now we have obtained the email address of the user who has clicked on this email. 
 
