@@ -340,5 +340,13 @@ for email in emails:
 tracking_link = "https://phishguardsecurity.com/track?email=adie.stevens%40mymail.champlain.edu"
 ```
 
+4. Then when we click this link we get redirected to this page
 
+![image](https://github.com/user-attachments/assets/6ff4f47b-5abf-4703-b1fd-17529ab5a04f)
+
+**NOTE:** It does not look great but we are gonna do some fine tuning soon to make it look better
+
+## Creating Admin Dashboard with Graphs and Analytics
+
+Now our dashboard at the moment just has a table that is pulled from our SQL database that does not look great and we want to feed that data into a some sort of graph for it to be easier to look at. To do so we have to do the following: 
 
