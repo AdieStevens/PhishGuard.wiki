@@ -350,3 +350,97 @@ tracking_link = "https://phishguardsecurity.com/track?email=adie.stevens%40mymai
 
 Now our dashboard at the moment just has a table that is pulled from our SQL database that does not look great and we want to feed that data into a some sort of graph for it to be easier to look at. To do so we have to do the following: 
 
+**Update App.py to provide analytics**
+
+1. Add a new endpoint for JSON data
+
+```
+@app.route('/analytics-data')
+def analytics_data():
+    conn = sqlite3.connect('analytics.db')
+    c = conn.cursor()
+    c.execute("SELECT email, COUNT(*) as clicks FROM clicks GROUP BY email")
+    analytics = c.fetchall()
+    conn.close()
+
+    # Prepare data for Chart.js
+    emails = [row[0] for row in analytics]
+    clicks = [row[1] for row in analytics]
+
+    return {'emails': emails, 'clicks': clicks}
+```
+
+* This queries the dtabase for the number of clicks per email 
+* It returns the JSON data, which is perfect for feeding into chart.js
+
+2. Update admin.html for Visual Graphs
+
+```
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - Phishing Awareness Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            width: 80%;
+            margin: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Phishing Awareness Analytics</h1>
+    <div class="container">
+        <canvas id="clickChart"></canvas>
+    </div>
+
+    <script>
+        // Fetch the analytics data from Flask
+        fetch('/analytics-data')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('clickChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.emails,
+                        datasets: [{
+                            label: 'Clicks Per Email',
+                            data: data.clicks,
+                            backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Number of Clicks'
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+    </script>
+</body>
+</html>
+```
+
+* This displays clicks per email 
+* Chart.js provides animations and hover effects
+* Added coloring scheme for visually appealing and easy to read effect
+
+3. Verify dashboar : 
+
+![image](https://github.com/user-attachments/assets/cef28913-9846-4ca8-bf7d-79a8a483d4f3)
+
+## Securing Admin Dashboard
