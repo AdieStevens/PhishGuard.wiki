@@ -439,8 +439,176 @@ def analytics_data():
 * Chart.js provides animations and hover effects
 * Added coloring scheme for visually appealing and easy to read effect
 
-3. Verify dashboar : 
+3. Verify Dashboard: 
 
 ![image](https://github.com/user-attachments/assets/cef28913-9846-4ca8-bf7d-79a8a483d4f3)
 
 ## Securing Admin Dashboard
+
+Now we do not want just anyone accessing our admin dashboard so we have to create some sort of login system
+
+**Update App.py for Authentication**
+
+1. Import required libraries
+
+```
+from flask import Flask, request, render_template, redirect, url_for, session, flash
+from hashlib import sha256
+```
+
+2. Add Secret Key for Sessions
+
+```
+app.secret_key = 'your_secret_key'  
+```
+
+3. Addd Login Route and Authentication Logic
+
+```
+# Hardcoded Credentials (Change these to your own)
+USERNAME = 'admin'
+PASSWORD_HASH = sha256('your_secure_password'.encode()).hexdigest()  # Change the password
+
+# Login Page
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        username = request.form['username']
+        password = request.form['password']
+        password_hash = sha256(password.encode()).hexdigest()
+        
+        if username == USERNAME and password_hash == PASSWORD_HASH:
+            session['logged_in'] = True
+            flash('Login successful!', 'success')
+            return redirect(url_for('admin'))
+        else:
+            flash('Invalid credentials. Please try again.', 'danger')
+            return redirect(url_for('login'))
+    
+    return render_template('login.html')
+
+# Logout
+@app.route('/logout')
+def logout():
+    session.pop('logged_in', None)
+    flash('You have been logged out.', 'info')
+    return redirect(url_for('login'))
+
+# Protect Admin Route
+@app.route('/admin')
+def admin():
+    if not session.get('logged_in'):
+        flash('You must be logged in to access the admin dashboard.', 'warning')
+        return redirect(url_for('login'))
+    
+    conn = sqlite3.connect('analytics.db')
+    c = conn.cursor()
+    c.execute("SELECT email, COUNT(*) as clicks FROM clicks GROUP BY email")
+    analytics = c.fetchall()
+    conn.close()
+    return render_template('admin.html', analytics=analytics)
+```
+
+After this: 
+
+* Username and passowrd are hardcoded but hashed securely.
+* Only authenticated users can access /admin.
+* Session-based authentication → Remains logged in until the session is cleared.
+* Logout functionality to clear the session.
+
+**Create Login page**
+
+1. Create login.html in the templates directory and added the following content: 
+
+```
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Login - Phishing Awareness</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f3f2ef;
+            text-align: center;
+            padding: 50px;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: inline-block;
+            padding: 20px;
+            width: 300px;
+        }
+        input[type="text"], input[type="password"] {
+            width: 80%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background-color: #0073b1;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #005582;
+        }
+    </style>
+</head>
+<body>
+    <h1>Admin Login</h1>
+    <div class="container">
+        <form method="POST" action="{{ url_for('login') }}">
+            <input type="text" name="username" placeholder="Username" required><br>
+            <input type="password" name="password" placeholder="Password" required><br>
+            <button type="submit">Login</button>
+        </form>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul>
+                {% for category, message in messages %}
+                    <li style="color: red;">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+</body>
+</html>
+```
+
+After this: 
+
+* User is redirected to /login when trying to access /admin without being logged in.
+* Checks credentials and stores a session if valid.
+* Only logged-in users can access the analytics dashboard.
+
+**Error**
+
+We ran into a syntax error in our app.py but it was a pretty simple fix:
+
+1. Our problem was that we had to functions called 'admin'
+2. So we just changed one of them to admin_dashboard and update the redirects from: 
+
+```
+return redirect(url_for('admin'))
+```
+
+To 
+
+```
+return redirect(url_for('admin_dashboard'))
+```
+
+## Next Steps
+
+1. The next step we are going to take is a good old clean up
+    * Clean up the landing pages to look more engagin and appealing
+    * Create a video going over phishing-emails and make them short and concise
+
+2. Then we can begin our first test group
