@@ -271,7 +271,74 @@ server {
 }
 ```
 
+2. Enable configurating and restart nginx
 
+```
+sudo ln -s /etc/nginx/sites-available/phishing-awareness /etc/nginx/sites-enabled
+sudo nginx -t  # Test the configuration
+sudo systemctl restart nginx
+```
+
+3. Allow HTTP and HTTPS in Firewall
+
+```
+sudo ufw allow 'Nginx Full'
+```
+
+**Install Cerbot and creating SSL Certificate**
+
+1. Install certbox and nginx plugin
+
+```
+sudo apt install certbot python3-certbot-nginx -y
+```
+
+2. Obtain and Install SSL Certificate
+
+```
+sudo certbot --nginx -d phishguardsecurity.com -d www.phishguardsecurity.com
+```
+
+3. Test SSL Configuration
+
+```
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+4. Verify HTTPS is working 
+
+* browse to 'https://phishguardsecurity.com' or 'https://www.phishguardsecurity.com'
+
+## Update python script
+
+1. Now we can go back to our python tracking link generator script and change the configuration to add our server name: 
+
+```
+import urllib.parse
+
+# List of emails you want to track
+emails = ["adie.stevens@mymail.champlain.edu", "adie.snevets@gmail.com"]
+
+# Your tracking server domain
+tracking_server = "https://phishguardsecurity.com"
+
+# Generate unique tracking links
+for email in emails:
+    encoded_email = urllib.parse.quote(email)  # Encode email for URL safety
+    tracking_link = f"{tracking_server}?email={encoded_email}"
+    print(tracking_link)](https://phishguardsecurity.com/track?email=adie.stevens%40mymail.champlain.edu)
+```
+
+2. Then when we run the script we get the following results: 
+
+![image](https://github.com/user-attachments/assets/e19a24a6-fa3b-4ef2-8e74-dbfa44b4fa85)
+
+3. Now we can add these links into our phishing emails: 
+
+```
+tracking_link = "https://phishguardsecurity.com/track?email=adie.stevens%40mymail.champlain.edu"
+```
 
 
 
