@@ -32,6 +32,7 @@ AWS EC2 (Elastic Compute Cloud) allows you to launch virtual servers in the clou
 * SSH (Port 22) → To connect via SSH.
 * HTTP (Port 80) → For the web server.
 * HTTPS (Port 443) → For SSL/TLS (optional).
+* TCP (port 5000) Source 0.0.0.0/0
 
 1.7. Create or Choose a Key Pair
 * Select Create a new key pair.
@@ -69,3 +70,208 @@ sudo apt install nginx -y
 #install Gunicorn
 pip3 install gunicorn
 ```
+
+## Deploy Flask
+
+1. Created project directory
+
+```
+mkdir phish-awareness
+cd phishing-awareness
+```
+
+2. Create flask App file
+
+```
+sudo nano app.py
+``` 
+
+```
+from flask import Flask, request, render_template, redirect
+import sqlite3
+from datetime import datetime
+
+app = Flask(__name__)
+
+# Create or connect to SQLite database
+def init_db():
+    conn = sqlite3.connect('analytics.db')
+    c = conn.cursor()
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS clicks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT,
+            timestamp TEXT
+        )
+    ''')
+    conn.commit()
+    conn.close()
+
+# Landing Page with Video
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+# Tracking Endpoint
+@app.route('/track')
+def track():
+    email = request.args.get('email')
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    
+    # Save to SQLite
+    conn = sqlite3.connect('analytics.db')
+    c = conn.cursor()
+    c.execute("INSERT INTO clicks (email, timestamp) VALUES (?, ?)", (email, timestamp))
+    conn.commit()
+    conn.close()
+
+    # Redirect to Video Page
+    return redirect('/video')
+
+# Video Page
+@app.route('/video')
+def video():
+    return render_template('video.html')
+
+# Admin Dashboard for Analytics
+@app.route('/admin')
+def admin():
+    conn = sqlite3.connect('analytics.db')
+    c = conn.cursor()
+    c.execute("SELECT email, COUNT(*) as clicks FROM clicks GROUP BY email")
+    analytics = c.fetchall()
+    conn.close()
+    return render_template('admin.html', analytics=analytics)
+
+if __name__ == '__main__':
+    init_db()  # Initialize the database
+    app.run(host='0.0.0.0', port=5000)
+```
+
+This flask app servers a landing page with our educational video (which is not yet been created), a tracking endpoint to log clicks, and an admin dashboard to visualize click statistics
+
+**Create Templates for Web Pages**
+
+```
+mkdir templates
+cd templates
+```
+index.html: 
+
+```
+# Very basic landing page
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Phishing Awareness</title>
+</head>
+<body>
+    <h1>Welcome to Phishing Awareness Training</h1>
+    <p>Learn how to avoid phishing emails and keep your data safe.</p>
+    <a href="/video">Watch Video</a>
+</body>
+</html>
+```
+
+video.html: 
+
+```
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Phishing Awareness Video</title>
+</head>
+<body>
+    <h1>Phishing Awareness Video</h1>
+    <iframe width="560" height="315" src="https://www.youtube.com/our/soon/to/be/video/link" 
+        frameborder="0" allowfullscreen></iframe>
+</body>
+</html>
+
+```
+
+admin.html: 
+
+```
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - Analytics</title>
+</head>
+<body>
+    <h1>Phishing Awareness Analytics</h1>
+    <table border="1">
+        <tr>
+            <th>Email</th>
+            <th>Clicks</th>
+        </tr>
+        {% for row in analytics %}
+        <tr>
+            <td>{{ row[0] }}</td>
+            <td>{{ row[1] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
+```
+
+**Run application**
+
+```
+python3 app.py
+```
+
+Now we can browse to our website by visiting 
+
+1. http://ec2-ip-address:5000
+2. http://ec2-ip-address:5000/admin
+3. http://ec2-ip-address:5000/video
+
+## Securing our Server with HTTPS
+
+**Domain Name poiting to our Instances public IP**
+
+1. Go to Namecheap
+2. Go to Dashboard -> Domain List
+3. Click on our domain (phishguardsecurity.com) and click manage
+4. Go to advanced DNS tab
+5. Add an A Record with our IP 
+6. Add a CNAME record with our hostname 
+7. Wait to verify -> once verified we can browse to our site by visiting 'http://www.phishguardsecurity.com'
+
+**Configure Nginx as a Reverse Proxy**
+
+1. Create nginx config file
+
+```
+sudo nano /etc/nginx/sites-available/phishing-awareness
+```
+
+Added the following configurations
+
+```
+server {
+    listen 80;
+    server_name phishguardsecurity.com www.phishguardsecurity.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Static Content Caching
+    location ~* \.(css|js|jpg|png|gif|ico|svg)$ {
+        expires 30d;
+        add_header Cache-Control "public, no-transform";
+    }
+}
+```
+
+
+
+
+
