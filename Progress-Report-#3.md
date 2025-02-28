@@ -9,26 +9,34 @@ AWS EC2 (Elastic Compute Cloud) allows you to launch virtual servers in the clou
 **Launching an EC2 Instance**
 
 1.1. Go to AWS Management Console
+
 * Navigate to [AWS Console](https://console.aws.amazon.com/) and log in.
+
 1.2. Go to EC2 Dashboard
 * In the Services menu, select EC2.
+
 1.3. Launch an Instance
 * Click on Launch Instance.
 * Name it: Phishing Awareness Server.
+
 1.4. Choose an Amazon Machine Image (AMI)
 * Select Ubuntu Server 22.04 LTS (HVM), SSD Volume Type.
 * This is stable and secure for Flask and Nginx.
+
 1.5. Choose an Instance Type
 * Select t2.micro (Free Tier Eligible).
 * This is enough for testing and lightweight web traffic.
+
 1.6. Configure Security Group
 * Allow the following Inbound Rules:
 * SSH (Port 22) → To connect via SSH.
 * HTTP (Port 80) → For the web server.
 * HTTPS (Port 443) → For SSL/TLS (optional).
+
 1.7. Create or Choose a Key Pair
 * Select Create a new key pair.
 * Download the .pem file → Keep it secure.
+
 1.8. Launch the Instance
 * Review all settings and click Launch.
 * Wait for the instance to be in Running state.
