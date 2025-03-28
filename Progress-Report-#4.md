@@ -1,6 +1,8 @@
 ## Progress Report Overview
 
-In this report we have made the templates of 3 different types of phishing emails. Then Ryan has given us a list of 9 students at the Leahy Center who we have the green light to send out these phishing emails too.
+In this progress report we have finalized our templates of the two types of Phishing Emails we will be sending out to our first test group. These are emails that are similar to ones they get on a daily basis BUT if they are careful they will recognize they are phishing emails. 
+
+We have gotten our first batch of users that we are going to send these emails out to. All these users work at the Leahy Center and are not on any sort of IT or IT Security Team.... This is for a reason that we will explain in the coming weeks. 
 
 ## Linkedin Template
 
