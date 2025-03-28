@@ -20,3 +20,6 @@ Here is what our base Canvas phishing email template looks like:
 
 Now that we have our template this one is a lot easier. We are simply going to send one out at a time saying the SAME THING. 
 
+## Next Steps
+
+We will be sending out these emails this coming week at randomized times. Each user will either get a linkedin email or canvas email. We will be checking in our database frequently throughout the week to see if any users have clicked the phishing link and which one they clicked. From there we will begin the next batch group which will be more IT Security / IT Systems teams. 
